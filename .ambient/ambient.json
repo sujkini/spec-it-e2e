@@ -1,0 +1,4 @@
+{
+  "name": "spec-kit-auto",
+  "startupPrompt": "Spec-Kit workflow ready. Use these skills with Claude Code:\n  /speckit-specify <feature>   — create the feature specification\n  /speckit-plan                — generate the technical implementation plan\n  /speckit-tasks               — break the plan into actionable tasks\n  /speckit-implement           — implement the tasks\n  /speckit-checklist           — validate the implementation against the spec\n\nOptional: /speckit-clarify (before plan), /speckit-analyze (after tasks), /speckit-acaudit (AC gate).\n\nBegin with: /speckit-specify <feature description>"
+}

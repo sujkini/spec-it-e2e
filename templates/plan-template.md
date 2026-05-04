@@ -31,7 +31,21 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+- **Spec authority**: Plan outcomes MUST align with prioritized user stories and
+  requirements in `spec.md`. Unresolved contradictions with the spec are not
+  merge-ready.
+- **CLI contract**: Changes to the Specify CLI MUST preserve predictable behavior for
+  existing invocations unless a breaking change is explicitly approved, documented,
+  and carries migration guidance.
+- **Automated testing**: Work that alters installable behavior, integrations, or
+  packaged templates MUST include or extend automated tests (`pytest`) appropriate
+  to the risk.
+- **Template and bundle integrity**: Edits to authoring templates (`templates/`,
+  `.specify/templates/`) MUST stay consistent with anything referenced from
+  `pyproject.toml` for `specify_cli` packaging.
+- **Simplicity**: New commands, flags, or agent integrations MUST be the smallest
+  sufficient surface; otherwise record justification in the Complexity Tracking table
+  below.
 
 ## Project Structure
 
