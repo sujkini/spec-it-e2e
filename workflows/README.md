@@ -25,19 +25,70 @@ steps:
 
 For detailed architecture and internals, see [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## Full Workflow Pipeline
+
+The built-in `speckit` workflow runs the complete SDD + E2E test generation cycle:
+
+```
+Phase 1 — Spec-Driven Development:
+  specify → acaudit → [review gate] → plan → planaudit → [review gate] → tasks → implement
+
+Phase 2 — E2E Test Generation:
+  [review gate] → e2e-analyze → e2e-generate → e2e-refine
+```
+
+### Phase 1: Feature Implementation
+
+| Step | Command | Description |
+|------|---------|-------------|
+| `specify` | `speckit.specify` | Transform a feature description into a structured spec |
+| `acaudit` | `speckit.acaudit` | Evaluate acceptance criteria completeness |
+| `review-spec` | Gate | Human review of spec + AC audit |
+| `plan` | `speckit.plan` | Generate implementation plan |
+| `planaudit` | `speckit.planaudit` | Validate plan fidelity to spec |
+| `review-plan` | Gate | Human review of plan |
+| `tasks` | `speckit.tasks` | Break plan into dependency-ordered tasks |
+| `implement` | `speckit.implement` | Execute tasks with atomic commits |
+
+### Phase 2: E2E Test Generation
+
+| Step | Command | Description |
+|------|---------|-------------|
+| `review-implementation` | Gate | Human review before E2E generation |
+| `e2e-analyze` | `speckit.e2e-analyze` | Analyze implementation via PR, Jira, or local artifacts |
+| `e2e-generate` | `speckit.e2e-generate` | Generate test plan + framework-specific test code |
+| `e2e-refine` | `speckit.e2e-refine` | Iterative gap analysis and coverage refinement |
+
+The E2E phase supports three input modes for `e2e-analyze`:
+- **PR URL** — `https://github.com/org/repo/pull/123`
+- **Jira ticket** — `PROJ-123` or a Jira URL
+- **Local** (`--local` or no arguments) — reads `git diff main..HEAD` + spec-kit artifacts
+
+When running the full workflow, the transition from Phase 1 to Phase 2 uses `--local` mode automatically, reading the implementation diff and spec artifacts produced during Phase 1.
+
+### Ambient Code Platform
+
+This workflow is also available as an Ambient Code Platform custom workflow via the `.ambient/ambient.json` manifest. Run it with:
+
+```bash
+acpctl create session --workflow-url <git-url> --workflow-path .
+```
+
+Or use "Custom Workflow..." in the Ambient UI and point to this repository.
+
 ## Quick Start
 
 ```bash
 # Search available workflows
 specify workflow search
 
-# Install the built-in SDD workflow
+# Install the built-in SDD + E2E workflow
 specify workflow add speckit
 
 # Or run directly from a local YAML file
 specify workflow run ./workflow.yml --input spec="Build a user authentication system with OAuth support"
 
-# Run an installed workflow with inputs
+# Run an installed workflow with inputs (full SDD + E2E cycle)
 specify workflow run speckit --input spec="Build a user authentication system with OAuth support"
 
 # Check run status
@@ -51,6 +102,25 @@ specify workflow info speckit
 
 # Remove a workflow
 specify workflow remove speckit
+```
+
+### Running E2E Generation Standalone
+
+You can also run the E2E skills independently (outside the full workflow) by invoking them directly:
+
+```bash
+# From a GitHub PR
+/speckit-e2e-analyze https://github.com/org/repo/pull/123
+
+# From a Jira ticket
+/speckit-e2e-analyze PROJ-123
+
+# From local spec-kit artifacts (after /speckit-implement)
+/speckit-e2e-analyze --local
+
+# Then generate and refine
+/speckit-e2e-generate
+/speckit-e2e-refine
 ```
 
 ## Running Workflows
@@ -334,6 +404,25 @@ workflows/
 ├── README.md                               # This file
 ├── catalog.json                            # Official workflow catalog
 ├── catalog.community.json                  # Community workflow catalog
-└── speckit/                                # Built-in SDD cycle workflow
+└── speckit/                                # Built-in SDD + E2E cycle workflow
     └── workflow.yml
+```
+
+### E2E Skills Layout
+
+```
+.claude/skills/
+├── speckit-e2e-analyze/SKILL.md            # PR/Jira/local analysis, risk classification
+├── speckit-e2e-generate/SKILL.md           # Test plan + code generation
+├── speckit-e2e-refine/SKILL.md             # Iterative gap analysis & refinement
+├── e2e-patterns/SKILL.md                   # Ginkgo v2/Gomega/OpenShift patterns (reference)
+└── e2e-constraints/SKILL.md                # Scope boundaries, style mandates (reference)
+
+.cursor/skills/
+├── speckit-e2e-analyze/SKILL.md            # Mirror of .claude/ skill
+├── speckit-e2e-generate/SKILL.md           # Mirror of .claude/ skill
+└── speckit-e2e-refine/SKILL.md             # Mirror of .claude/ skill
+
+.ambient/
+└── ambient.json                            # Ambient Code Platform workflow manifest
 ```

@@ -4,7 +4,7 @@ workflow:
   name: "Full SDD Cycle"
   version: "1.0.0"
   author: "GitHub"
-  description: "Runs specify → plan → tasks → implement with review gates"
+  description: "Runs specify → plan → tasks → implement → e2e-analyze → e2e-generate → e2e-refine with review gates"
 
 requires:
   speckit_version: ">=0.7.2"
@@ -73,3 +73,27 @@ steps:
     integration: "{{ inputs.integration }}"
     input:
       args: "{{ inputs.spec }}"
+
+  - id: review-implementation
+    type: gate
+    message: "Review the implementation before E2E test generation. Approve to continue with automated E2E analysis."
+    options: [approve, reject]
+    on_reject: abort
+
+  - id: e2e-analyze
+    command: speckit.e2e-analyze
+    integration: "{{ inputs.integration }}"
+    input:
+      args: "--local"
+
+  - id: e2e-generate
+    command: speckit.e2e-generate
+    integration: "{{ inputs.integration }}"
+    input:
+      args: ""
+
+  - id: e2e-refine
+    command: speckit.e2e-refine
+    integration: "{{ inputs.integration }}"
+    input:
+      args: ""
