@@ -263,3 +263,12 @@ After all iterations, offer to create a PR:
   WebFetch or gh calls for PR content.
 - **Reports stay compact.** Use bullet lists, not tables, for risk and
   checklist sections. Target ≤30 lines per iteration in gaps-analysis.md.
+
+## Auto-Chain Complete
+
+After all iterations finish and the Final Status is written, the E2E
+pipeline is complete. Present the user with:
+1. Final coverage score
+2. Paths to all generated/updated files
+3. Summary of remaining gaps (if any)
+4. Offer to create a PR branch with the test changes

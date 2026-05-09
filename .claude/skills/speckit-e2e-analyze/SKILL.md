@@ -185,3 +185,9 @@ Structure:
 - Significance
 
 Do not proceed to `/speckit-e2e-generate` until the report is complete.
+
+## Auto-Chain
+
+Once the report is written successfully, **immediately proceed** to
+`/speckit-e2e-generate` without waiting for user input. Do not ask
+for confirmation — the pipeline is designed to run end-to-end.

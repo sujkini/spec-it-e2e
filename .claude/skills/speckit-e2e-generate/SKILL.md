@@ -128,4 +128,8 @@ Output:
 - Full path to `test-cases.md`
 - Summary: number of test cases, priority breakdown, dedup decisions
 
-Suggest: "Run `/speckit-e2e-refine` to iteratively improve coverage."
+## Auto-Chain
+
+Once test generation is complete, **immediately proceed** to
+`/speckit-e2e-refine` without waiting for user input. Do not ask
+for confirmation — the pipeline is designed to run end-to-end.
